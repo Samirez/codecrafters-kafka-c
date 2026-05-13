@@ -61,8 +61,22 @@ int main(int argc, char *argv[])
 	//
 	int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 	printf("Client connected\n");
-	close(client_fd);
 
+	uint32_t response[2] = {
+		htonl(0),
+		htonl(7),
+	};
+
+	ssize_t bytes_sent = send(client_fd, response, sizeof(response), 0);
+	if (bytes_sent != (ssize_t)sizeof(response))
+	{
+		printf("Send failed: %s \n", strerror(errno));
+		close(client_fd);
+		close(server_fd);
+		return 1;
+	}
+
+	close(client_fd);
 	close(server_fd);
 	return 0;
 }
